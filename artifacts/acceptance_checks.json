@@ -1,0 +1,143 @@
+{
+  "source_rows": {
+    "2024": {
+      "rows": 25003,
+      "eligible_category_and_price": 7651,
+      "eligible_with_sale_date": 7651,
+      "missing_or_invalid_sale_date": 0,
+      "missing_or_invalid_sale_price": 0,
+      "missing_or_invalid_category": 0,
+      "missing_or_invalid_zip": 4,
+      "missing_tax_lot_key": 0
+    },
+    "2025": {
+      "rows": 27258,
+      "eligible_category_and_price": 7918,
+      "eligible_with_sale_date": 7918,
+      "missing_or_invalid_sale_date": 0,
+      "missing_or_invalid_sale_price": 0,
+      "missing_or_invalid_category": 0,
+      "missing_or_invalid_zip": 15,
+      "missing_tax_lot_key": 0
+    }
+  },
+  "pluto": {
+    "version_values": [
+      "24v2"
+    ],
+    "queens_rows": 324694,
+    "missing_tax_lot_keys": 0,
+    "duplicate_tax_lot_rows": 0,
+    "invalid_zip_rows": 591,
+    "missing_required_measurements": {
+      "yearbuilt": 115,
+      "lotarea": 240,
+      "bldgarea": 118,
+      "numfloors": 12547,
+      "unitsres": 145
+    }
+  },
+  "eligible_transactions_before_join": 15569,
+  "joined_eligible_transactions": 15559,
+  "unmatched_tax_lots": 10,
+  "matched_with_invalid_zip": 0,
+  "sale_pluto_zip_mismatches": 80,
+  "duplicate_transaction_rows": 0,
+  "join_cardinality": "many_to_one validated by pandas merge",
+  "joined_2024": 7651,
+  "joined_2025": 7908,
+  "labeled_2025": 7894,
+  "labeled_rows_365_day_window": {
+    "2025": 7894
+  },
+  "2024_transactions_used_as_comparison_history": 7651,
+  "2024_target_labels_used_for_training": 0,
+  "reason_2024_targets_excluded": "No 2023 sales workbook is available to form complete preceding-12-month windows.",
+  "missing_feature_values": {
+    "age_at_sale": 35,
+    "zip_historic_vol": 0,
+    "bldg_density_ratio": 0,
+    "sale_season": 0,
+    "units_per_floor": 40
+  },
+  "acceptance": {
+    "actual": {
+      "eligible_joined": 7908,
+      "labeled": 7894,
+      "overall_positive_share_pct": 53.6,
+      "jan_jun_labeled": 3750,
+      "jan_jun_positive_share_pct": 54.1,
+      "jul_dec_labeled": 4144,
+      "jul_dec_positive_share_pct": 53.1
+    },
+    "checks": {
+      "eligible_joined": {
+        "expected": 7908,
+        "actual": 7908,
+        "matches": true
+      },
+      "labeled": {
+        "expected": 7894,
+        "actual": 7894,
+        "matches": true
+      },
+      "jan_jun_labeled": {
+        "expected": 3750,
+        "actual": 3750,
+        "matches": true
+      },
+      "jan_jun_positive_share_pct": {
+        "expected": 54.1,
+        "actual": 54.1,
+        "matches": true
+      },
+      "jul_dec_labeled": {
+        "expected": 4144,
+        "actual": 4144,
+        "matches": true
+      },
+      "jul_dec_positive_share_pct": {
+        "expected": 53.1,
+        "actual": 53.1,
+        "matches": true
+      }
+    }
+  },
+  "training_feature_quantiles": {
+    "age_at_sale": {
+      "0.01": 6.32,
+      "0.5": 90.0,
+      "0.99": 124.0,
+      "minimum": 2.0,
+      "maximum": 155.0
+    },
+    "zip_historic_vol": {
+      "0.01": 29.0,
+      "0.5": 154.0,
+      "0.99": 322.0,
+      "minimum": 20.0,
+      "maximum": 329.0
+    },
+    "bldg_density_ratio": {
+      "0.01": 0.13057570501903631,
+      "0.5": 0.5622,
+      "0.99": 1.9605062034739424,
+      "minimum": 0.0,
+      "maximum": 3.7414500683994527
+    },
+    "sale_season": {
+      "0.01": 1.0,
+      "0.5": 2.0,
+      "0.99": 2.0,
+      "minimum": 1.0,
+      "maximum": 2.0
+    },
+    "units_per_floor": {
+      "0.01": 0.36363636363636365,
+      "0.5": 0.6666666666666666,
+      "0.99": 2.0,
+      "minimum": 0.3333333333333333,
+      "maximum": 1887.0
+    }
+  }
+}

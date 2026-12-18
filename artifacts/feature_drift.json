@@ -1,0 +1,53 @@
+{
+  "measure": "PSI with training-period decile bins; <0.1 little, 0.1-0.25 moderate, >0.25 substantial",
+  "features": {
+    "units_per_floor": {
+      "psi": 0.004832717803157467,
+      "training_missing_share": 0.005333333333333333,
+      "holdout_missing_share": 0.004826254826254826,
+      "training_distribution": {
+        "p10": 0.4,
+        "median": 0.6666666666666666,
+        "p90": 1.0
+      },
+      "holdout_distribution": {
+        "p10": 0.4,
+        "median": 0.6666666666666666,
+        "p90": 1.0
+      },
+      "interpretation": "little distribution change"
+    },
+    "bldg_density_ratio": {
+      "psi": 0.003371176036718878,
+      "training_missing_share": 0.0,
+      "holdout_missing_share": 0.0,
+      "training_distribution": {
+        "p10": 0.2836827852998066,
+        "median": 0.5622,
+        "p90": 1.0800594326879784
+      },
+      "holdout_distribution": {
+        "p10": 0.28375707547169815,
+        "median": 0.5573333333333333,
+        "p90": 1.0438434782608697
+      },
+      "interpretation": "little distribution change"
+    },
+    "zip_historic_vol": {
+      "psi": 0.06146655767815399,
+      "training_missing_share": 0.0,
+      "holdout_missing_share": 0.0,
+      "training_distribution": {
+        "p10": 75.0,
+        "median": 154.0,
+        "p90": 299.0
+      },
+      "holdout_distribution": {
+        "p10": 81.0,
+        "median": 155.0,
+        "p90": 301.0
+      },
+      "interpretation": "little distribution change"
+    }
+  }
+}

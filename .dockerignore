@@ -1,0 +1,12 @@
+.git
+.venv
+.pytest_cache
+__pycache__
+data
+tests
+reports
+configs
+artifacts/*.json
+artifacts/*.joblib
+!artifacts/selected_model.joblib
+!artifacts/model_metadata.json

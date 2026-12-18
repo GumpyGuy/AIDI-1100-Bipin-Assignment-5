@@ -1,0 +1,51 @@
+{
+  "permutation_importance": [
+    {
+      "feature": "age_at_sale",
+      "mean": 0.05773759880856912,
+      "std": 0.001742084479085935
+    },
+    {
+      "feature": "zip_historic_vol",
+      "mean": 0.05897748883033562,
+      "std": 0.003073757123998832
+    },
+    {
+      "feature": "bldg_density_ratio",
+      "mean": 0.11683652193836633,
+      "std": 0.002070256162888378
+    },
+    {
+      "feature": "sale_season",
+      "mean": 0.006162618856684654,
+      "std": 0.0005740698664551021
+    },
+    {
+      "feature": "units_per_floor",
+      "mean": 0.14711831252148008,
+      "std": 0.0020291101432977285
+    }
+  ],
+  "mean_absolute_shap": [
+    {
+      "feature": "age_at_sale",
+      "mean_absolute_value": 0.18612204492092133
+    },
+    {
+      "feature": "zip_historic_vol",
+      "mean_absolute_value": 0.157464399933815
+    },
+    {
+      "feature": "bldg_density_ratio",
+      "mean_absolute_value": 0.2354322373867035
+    },
+    {
+      "feature": "sale_season",
+      "mean_absolute_value": 0.05217418447136879
+    },
+    {
+      "feature": "units_per_floor",
+      "mean_absolute_value": 0.36842983961105347
+    }
+  ]
+}

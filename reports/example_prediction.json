@@ -1,0 +1,21 @@
+{
+  "raw_property_input": {
+    "sale_date": "2025-04-14",
+    "yearbuilt": 1945.0,
+    "lotarea": 1800.0,
+    "bldgarea": 1224.0,
+    "unitsres": 1.0,
+    "numfloors": 2.0,
+    "zip_historic_vol": 69
+  },
+  "generated_features": {
+    "age_at_sale": 80,
+    "zip_historic_vol": 69,
+    "bldg_density_ratio": 0.68,
+    "sale_season": 2,
+    "units_per_floor": 0.5
+  },
+  "predicted_probability": 0.3086385130882263,
+  "predicted_class": 0,
+  "threshold": 0.5
+}

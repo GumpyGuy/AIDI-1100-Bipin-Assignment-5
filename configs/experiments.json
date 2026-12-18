@@ -1,0 +1,45 @@
+{
+  "seed": 42,
+  "selection_metric": "roc_auc",
+  "secondary_metric": "average_precision",
+  "classification_threshold": 0.5,
+  "cv_months": [4, 5, 6],
+  "holdout_months": [7, 8, 9, 10, 11, 12],
+  "optuna_trials": 20,
+  "winsorization": {
+    "enabled": true,
+    "lower_quantile": 0.01,
+    "upper_quantile": 0.99,
+    "excluded_features": ["sale_season"],
+    "fit_on_training_rows_only": true
+  },
+  "experiments": [
+    {
+      "name": "tree_baseline",
+      "model": "decision_tree",
+      "expected_outcome": "Provide a simple, interpretable tree-based benchmark without tuning on the holdout."
+    },
+    {
+      "name": "xgboost_default",
+      "model": "xgboost",
+      "expected_outcome": "Determine whether boosted trees improve cross-validated ROC-AUC over the fixed tree benchmark."
+    },
+    {
+      "name": "lightgbm_default",
+      "model": "lightgbm",
+      "expected_outcome": "Compare a second boosted-tree implementation with the same folds and feature pipeline."
+    },
+    {
+      "name": "xgboost_optuna",
+      "model": "xgboost",
+      "tune": true,
+      "expected_outcome": "Test whether tuning XGBoost parameters improves January-June cross-validated ROC-AUC."
+    },
+    {
+      "name": "lightgbm_optuna",
+      "model": "lightgbm",
+      "tune": true,
+      "expected_outcome": "Test whether tuning LightGBM parameters improves January-June cross-validated ROC-AUC."
+    }
+  ]
+}
