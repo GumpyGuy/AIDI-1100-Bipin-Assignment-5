@@ -4,13 +4,14 @@ from __future__ import annotations
 
 import argparse
 import csv
+import itertools
 import json
 import math
 import re
 import sqlite3
 import sys
 from pathlib import Path
-from typing import Any, Iterable
+from typing import Any, Iterable, Iterator
 
 import pandas as pd
 
@@ -66,11 +67,13 @@ def _number(value: Any, *, integer: bool = False) -> int | float | None:
     return number
 
 
-def _bbl(value: Any = None, *, borough: Any = None, block: Any = None, lot: Any = None) -> str:
+def _bbl(
+    value: Any = None, *, borough: Any = None, block: Any = None, lot: Any = None
+) -> str:
     if value is not None and str(value).strip():
         raw = str(value).strip()
-        if re.fullmatch(r"\d+\.0", raw):
-            raw = raw[:-2]
+        if re.fullmatch(r"\d+\.0+", raw):
+            raw = raw.split(".", maxsplit=1)[0]
         if re.fullmatch(r"\d{1,1}-\d{1,5}-\d{1,4}", raw):
             borough_part, block_part, lot_part = raw.split("-")
             raw = f"{int(borough_part)}{int(block_part):05d}{int(lot_part):04d}"
@@ -99,21 +102,20 @@ def _zip(value: Any) -> str:
     return text
 
 
-def _read_rows(path: Path, *, sales: bool) -> list[dict[str, Any]]:
+def _read_rows(path: Path, *, sales: bool) -> Iterator[dict[str, Any]]:
     if path.suffix.lower() in {".xlsx", ".xls"}:
         frame = pd.read_excel(path, header=6 if sales else 0, dtype=object)
-        return [
-            {_column(key): value for key, value in row.items()}
-            for row in frame.to_dict(orient="records")
-        ]
+        for row in frame.to_dict(orient="records"):
+            yield {
+                _column(key): value for key, value in row.items()
+            }
+        return
     with path.open("r", encoding="utf-8-sig", newline="") as stream:
         reader = csv.DictReader(stream)
         if reader.fieldnames is None:
             raise ValueError(f"{path} has no header row")
-        return [
-            {_column(key): value for key, value in row.items()}
-            for row in reader
-        ]
+        for row in reader:
+            yield {_column(key): value for key, value in row.items()}
 
 
 def _value(row: dict[str, Any], *names: str) -> Any:
@@ -134,19 +136,37 @@ def _reason(callable_: Any) -> tuple[Any, str | None]:
 def _clean_pluto(
     path: Path,
 ) -> tuple[list[tuple[Any, ...]], list[tuple[str, int, str, str]]]:
-    rows = _read_rows(path, sales=False)
-    if rows:
-        columns = set(rows[0])
-        if not ({"bbl"} <= columns or {"borocode", "block", "lot"} <= columns or {"borough", "block", "lot"} <= columns):
-            raise ValueError(f"{path} requires BBL or borough/borough-code, block, and lot columns")
-        if not ({"zipcode"} <= columns or {"zip_code"} <= columns or {"zip"} <= columns):
-            raise ValueError(f"{path} is missing the required PLUTO ZIP column")
-        if not {"address", "version"} <= columns:
-            raise ValueError(f"{path} requires address and version columns")
-    accepted: list[tuple[Any, ...]] = []
+    rows = iter(_read_rows(path, sales=False))
+    first_row = next(rows, None)
+    if first_row is None:
+        return [], []
+    columns = set(first_row)
+    if not (
+        {"bbl"} <= columns
+        or {"borocode", "block", "lot"} <= columns
+        or {"borough", "block", "lot"} <= columns
+    ):
+        raise ValueError(
+            f"{path} requires BBL or borough/borough-code, block, and lot columns"
+        )
+    if not ({"zipcode"} <= columns or {"zip_code"} <= columns or {"zip"} <= columns):
+        raise ValueError(f"{path} is missing the required PLUTO ZIP column")
+    if not {"address", "version"} <= columns:
+        raise ValueError(f"{path} requires address and version columns")
+
+    accepted_by_bbl: dict[str, tuple[tuple[Any, ...], int]] = {}
     rejected: list[tuple[str, int, str, str]] = []
-    seen: dict[str, list[tuple[int, tuple[Any, ...], str]]] = {}
-    for row_number, row in enumerate(rows, start=2):
+    duplicate_bbls: set[str] = set()
+    all_rows = itertools.chain((first_row,), rows)
+    for row_number, row in enumerate(all_rows, start=2):
+        borough = str(_value(row, "borocode", "borough") or "").strip().upper()
+        if borough:
+            if borough not in {"4", "QN", "QUEENS"}:
+                continue
+        else:
+            lot_bbl = str(_value(row, "bbl") or "").strip()
+            if not lot_bbl.startswith("4"):
+                continue
         try:
             version = str(_value(row, "version") or "").strip()
             if version != PLUTO_VERSION:
@@ -174,22 +194,49 @@ def _clean_pluto(
                     raise ValueError(f"negative_{key}")
                 measurements.append(number)
             lot = (bbl, address, zipcode, *measurements)
-            seen.setdefault(bbl, []).append(
-                (row_number, lot, json.dumps(row, default=str, sort_keys=True))
-            )
+            if bbl in duplicate_bbls:
+                rejected.append(
+                    (
+                        "pluto",
+                        row_number,
+                        "duplicate_bbl",
+                        json.dumps(row, default=str, sort_keys=True),
+                    )
+                )
+                continue
+            if bbl in accepted_by_bbl:
+                first_lot, first_row_number = accepted_by_bbl.pop(bbl)
+                duplicate_bbls.add(bbl)
+                rejected.extend(
+                    (
+                        (
+                            "pluto",
+                            first_row_number,
+                            "duplicate_bbl",
+                            json.dumps(
+                                {
+                                    "bbl": first_lot[0],
+                                    "address": first_lot[1],
+                                    "zipcode": first_lot[2],
+                                },
+                                sort_keys=True,
+                            ),
+                        ),
+                        (
+                            "pluto",
+                            row_number,
+                            "duplicate_bbl",
+                            json.dumps(row, default=str, sort_keys=True),
+                        ),
+                    )
+                )
+                continue
+            accepted_by_bbl[bbl] = (lot, row_number)
         except ValueError as exc:
             rejected.append(
                 ("pluto", row_number, str(exc), json.dumps(row, default=str, sort_keys=True))
             )
-    duplicate_bbls = {bbl for bbl, entries in seen.items() if len(entries) > 1}
-    for bbl, entries in seen.items():
-        if bbl in duplicate_bbls:
-            rejected.extend(
-                ("pluto", row_number, "duplicate_bbl", raw) for row_number, _, raw in entries
-            )
-        else:
-            accepted.append(entries[0][1])
-    return accepted, rejected
+    return [entry[0] for entry in accepted_by_bbl.values()], rejected
 
 
 def _parse_sale_date(value: Any) -> str:
@@ -204,20 +251,25 @@ def _clean_sales(
     lots: list[tuple[Any, ...]],
     seen_transactions: set[tuple[str, str, float]] | None = None,
 ) -> tuple[list[tuple[Any, ...]], list[tuple[str, int, str, str]]]:
-    rows = _read_rows(path, sales=True)
-    if rows:
-        columns = set(rows[0])
-        if not {"buildingclasscategory", "saleprice", "saledate"} <= columns:
-            raise ValueError(
-                f"{path} requires building_class_category, sale_price, and sale_date columns"
-            )
-        if not ({"bbl"} <= columns or {"block", "lot"} <= columns):
-            raise ValueError(f"{path} requires BBL or block and lot columns")
+    rows = iter(_read_rows(path, sales=True))
+    first_row = next(rows, None)
+    if first_row is None:
+        return [], []
+    columns = set(first_row)
+    if not {"buildingclasscategory", "saleprice", "saledate"} <= columns:
+        raise ValueError(
+            f"{path} requires building_class_category, sale_price, and sale_date columns"
+        )
+    if not ({"bbl"} <= columns or {"block", "lot"} <= columns):
+        raise ValueError(f"{path} requires BBL or block and lot columns")
     valid_lots = {lot[0]: lot for lot in lots}
     accepted: list[tuple[Any, ...]] = []
     rejected: list[tuple[str, int, str, str]] = []
     seen = seen_transactions if seen_transactions is not None else set()
-    for row_number, row in enumerate(rows, start=8 if path.suffix.lower() in {".xlsx", ".xls"} else 2):
+    all_rows = itertools.chain((first_row,), rows)
+    for row_number, row in enumerate(
+        all_rows, start=8 if path.suffix.lower() in {".xlsx", ".xls"} else 2
+    ):
         raw = json.dumps(row, default=str, sort_keys=True)
         try:
             category_value = str(_value(row, "building_class_category") or "")

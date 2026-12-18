@@ -2,7 +2,8 @@
 
 Queens residential-sale classifier and address-based A5 inference service.
 The [A5 spec](A5.md) and [A4 hand-off report](reports/A4.md) document the
-decisions and model; course source datasets are intentionally not included.
+decisions and model. The official course datasets are read from `data\raw\`
+but are ignored by Git because the PLUTO file is large.
 
 ## Setup
 
@@ -60,22 +61,12 @@ written to the rejects CSV and are excluded from inference history.
 .\.venv\Scripts\python -m uvicorn queens_a5.api:app --host 0.0.0.0 --port 8000
 ```
 
-For a local request from PowerShell:
+For a local request using the course data:
 
 ```powershell
-$body = @{ address = "123-45 Sample St"; sale_date = "2025-04-14" } | ConvertTo-Json
+$body = @{ address = "19-18 81 ST"; sale_date = "2025-04-14" } | ConvertTo-Json
 Invoke-RestMethod -Method Post -Uri http://localhost:8000/predict `
   -ContentType "application/json" -Body $body
-```
-
-For an end-to-end demo without the course's local raw files, generate a small
-synthetic dataset (including an invalid ZIP that lands in the rejects file),
-then import it:
-
-```powershell
-.\.venv\Scripts\python examples\create_demo_data.py
-.\.venv\Scripts\queens-a5-import.exe `
-  --pluto data\demo\pluto_24v2.csv --sales data\demo\sales.csv
 ```
 
 Docker bundles the saved A4 model and metadata, and mounts the imported SQLite
@@ -87,9 +78,9 @@ docker run --rm -p 8000:8000 `
   -v "${PWD}\data\processed:/app/data/processed" queens-a5
 ```
 
-`POST /predict` accepts `{"address":"123-45 Sample St","sale_date":"2025-04-14"}`.
+`POST /predict` accepts `{"address":"19-18 81 ST","sale_date":"2025-04-14"}`.
 The address matcher is case-insensitive, normalizes common street suffixes and
 punctuation, and intentionally does not fuzzy-match or resolve apartment/unit
-numbers. Run `pytest` to verify import rejects, rerun behavior, A4 feature
-parity, and endpoint response contracts. See [A5.md](A5.md) for the spec and
-exact acceptance responses.
+numbers. Run `pytest` after placing the official files in `data\raw\` to verify
+the course-data import, rejects, rerun behavior, A4 feature parity, and endpoint
+response contracts. See [A5.md](A5.md) for the spec and actual acceptance result.

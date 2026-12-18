@@ -4,6 +4,5 @@ __pycache__/
 *.py[cod]
 data/raw/
 data/processed/
-data/demo/
 artifacts/optuna.db
 *.egg-info/
